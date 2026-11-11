@@ -3,11 +3,13 @@
 // Importe Link pour les liens légaux et le retour vers la connexion.
 import Link from 'next/link';
 // Importe les primitives React nécessaires au formulaire contrôlé.
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 // Importe le routeur client pour rediriger uniquement après session vérifiée.
 import { useRouter } from 'next/navigation';
 // Importe le shell Auth partagé sans navigation complète.
 import { AuthShell } from '../components/AuthShell';
+// Importe les règles partagées d’interprétation du résultat Auth.
+import { claimSignupSubmission, interpretSignupResponse, signupErrorMessage } from '../../lib/signupResponse';
 
 // Rend l’écran d’inscription PrismAI aligné sur la maquette corrigée.
 export default function SignupPage() {
@@ -19,6 +21,8 @@ export default function SignupPage() {
   const [notice, setNotice] = useState('');
   // Signale l’envoi en cours pour éviter les doubles créations de compte.
   const [pending, setPending] = useState(false);
+  // Verrou synchrone qui bloque deux soumissions avant le prochain rendu React.
+  const submissionInFlight = useRef(false);
   // Prépare la navigation contrôlée vers le Dashboard.
   const router = useRouter();
 
@@ -48,23 +52,38 @@ export default function SignupPage() {
       setError('Les mots de passe ne correspondent pas.');
       return;
     }
+    // Évite qu’un double clic lance deux créations de compte concurrentes.
+    if (!claimSignupSubmission(submissionInFlight)) return;
     setPending(true);
     try {
       const response = await fetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: form.email, password: form.password, fullName: form.fullName, referralCode: form.referralCode }) });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setError(result.error === 'AUTH_NOT_CONFIGURED' ? 'L’inscription est momentanément indisponible. Réessaie plus tard.' : result.error === 'ACCOUNT_ALREADY_EXISTS' ? 'Un compte existe déjà avec cette adresse e-mail.' : result.error === 'INVALID_EMAIL' ? 'Saisis une adresse e-mail valide.' : result.error === 'PASSWORD_TOO_SHORT' ? 'Le mot de passe doit contenir au moins 8 caractères.' : result.error === 'SIGNUP_DISABLED' ? 'Les inscriptions sont temporairement désactivées.' : result.error === 'AUTH_RATE_LIMITED' ? 'Trop de tentatives. Réessaie dans quelques minutes.' : result.error === 'CAPTCHA_REQUIRED' ? 'Une vérification anti-robot est requise.' : 'Impossible de créer le compte. Le serveur d’authentification a refusé la demande.');
+      // Traite d’abord le corps explicite, car le compte peut exister même si le statut a été transformé.
+      const outcome = interpretSignupResponse(response.ok, result);
+      if (outcome.kind === 'failure') {
+        setError(signupErrorMessage(outcome.errorCode));
         return;
       }
-      if (result.sessionEstablished === true) {
+      // N’affirme pas un refus définitif si la réponse ne permet pas de connaître l’issue.
+      if (outcome.kind === 'uncertain') {
+        setError(signupErrorMessage());
+        return;
+      }
+      // Efface explicitement toute erreur lorsqu’un succès est confirmé.
+      setError('');
+      if (outcome.sessionEstablished) {
         router.replace('/dashboard');
         router.refresh();
         return;
       }
-      setNotice('Compte créé. Consulte ton e-mail pour confirmer ton adresse avant de te connecter.');
+      // Guide l’utilisateur selon que Supabase exige réellement la confirmation e-mail.
+      setNotice(outcome.emailConfirmationRequired ? 'Compte créé. Consulte ton e-mail pour confirmer ton adresse avant de te connecter.' : 'Compte créé. Tu peux maintenant te connecter.');
     } catch {
-      setError('Le service d’authentification est momentanément indisponible.');
+      // Un échec réseau peut survenir après la création ; demander de vérifier le login avant de recommencer.
+      setError(signupErrorMessage());
     } finally {
+      // Libère le verrou après la réponse pour permettre une nouvelle tentative volontaire.
+      submissionInFlight.current = false;
       setPending(false);
     }
   }
