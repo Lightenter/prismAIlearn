@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 96" role="img" aria-labelledby="title">
+  <title id="title">PrismAI</title>
+  <defs>
+    <linearGradient id="prism-gradient" x1="10%" y1="5%" x2="95%" y2="90%">
+      <stop offset="0%" stop-color="#4d68ff"/>
+      <stop offset="52%" stop-color="#e83cff"/>
+      <stop offset="100%" stop-color="#5ef2ff"/>
+    </linearGradient>
+    <linearGradient id="wordmark-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c56cff"/>
+      <stop offset="100%" stop-color="#5ef2ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="#0b1022"/>
+  <path d="M48 13 78 30 72 70 48 84 24 70 18 30Z" fill="url(#prism-gradient)"/>
+  <path d="M48 13v38L18 30Z" fill="#fff" opacity=".18"/>
+  <path d="m48 13 30 17-30 21Z" fill="#fff" opacity=".08"/>
+  <path d="m18 30 30 21-24 19Z" fill="#10152b" opacity=".2"/>
+  <path d="m48 51 24 19-24 14Z" fill="#5ef2ff" opacity=".24"/>
+  <path d="m48 13 30 17M18 30l30 21 30-21M48 51 24 70m24-19 24 19M48 51v33" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".46" stroke-width="1.4"/>
+  <text x="112" y="65" fill="#f7f8ff" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="54" font-weight="700" letter-spacing="-2.2"><tspan>Prism</tspan><tspan fill="url(#wordmark-gradient)">AI</tspan></text>
+</svg>

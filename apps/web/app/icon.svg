@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">PrismAI</title>
+  <defs>
+    <linearGradient id="prism-gradient" x1="10%" y1="5%" x2="95%" y2="90%">
+      <stop offset="0%" stop-color="#4d68ff"/>
+      <stop offset="52%" stop-color="#e83cff"/>
+      <stop offset="100%" stop-color="#5ef2ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0b1022"/>
+  <path d="M32 7 56 21 51 52 32 58 13 52 8 21Z" fill="url(#prism-gradient)"/>
+  <path d="M32 7v27L8 21Z" fill="#fff" opacity=".18"/>
+  <path d="m32 7 24 14-24 13Z" fill="#fff" opacity=".08"/>
+  <path d="m8 21 24 13-19 18Z" fill="#10152b" opacity=".2"/>
+  <path d="m32 34 19 18-19 6Z" fill="#5ef2ff" opacity=".24"/>
+  <path d="m32 7 24 14M8 21l24 13 24-13M32 34 13 52m19-18 19 18M32 34v24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".46" stroke-width="1.2"/>
+</svg>
